@@ -194,17 +194,23 @@ public class WakeOnLanController : ControllerBase
     }
 
     [HttpGet("logs")]
-    public async Task<IActionResult> Logs([FromQuery] int limit = 200)
+    public async Task<IActionResult> Logs([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
     {
-        limit = Math.Clamp(limit, 1, 1000);
-        var logs = await _db.WakeLogs
+        page = Math.Clamp(page, 1, 1_000_000);
+        pageSize = Math.Clamp(pageSize, 1, 100);
+
+        var query = _db.WakeLogs.AsNoTracking();
+        var total = await query.CountAsync();
+        var logs = await query
             .OrderByDescending(l => l.CreatedAt)
-            .Take(limit)
+            .ThenByDescending(l => l.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync();
         var nameMap = await GetMacNameMapAsync(logs.Select(l => l.MacAddress));
         var response = logs.Select(l => ToLogResponse(l, nameMap)).ToList();
 
-        return Ok(response);
+        return Ok(new PagedResponse<WakeLogResponse>(response, total, page, pageSize));
     }
 
     [HttpPost("logs/{id:int}/wake")]

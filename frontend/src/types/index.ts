@@ -119,6 +119,13 @@ export interface AuditLog {
   createdAt: string
 }
 
+export interface PagedResponse<T> {
+  items: T[]
+  total: number
+  page: number
+  pageSize: number
+}
+
 export interface HealthStatus {
   status: string
   database: string

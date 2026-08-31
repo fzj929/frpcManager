@@ -23,6 +23,18 @@
         <el-table-column label="IP" prop="ipAddress" width="140" />
         <el-table-column label="详情" prop="details" min-width="220" />
       </el-table>
+      <div class="pagination-wrapper">
+        <el-pagination
+          v-model:current-page="page"
+          v-model:page-size="pageSize"
+          :page-sizes="[10, 20, 50, 100]"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          background
+          @current-change="loadLogs"
+          @size-change="handleSizeChange"
+        />
+      </div>
     </el-card>
   </div>
 </template>
@@ -32,22 +44,32 @@ import { onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Refresh } from '@element-plus/icons-vue'
 import { fetchAuditLogs } from '@/api'
-import type { AuditLog } from '@/types'
+import type { AuditLog, PagedResponse } from '@/types'
 import { formatDateTime as formatTime } from '@/utils/date'
 
 const logs = ref<AuditLog[]>([])
 const loading = ref(false)
+const page = ref(1)
+const pageSize = ref(20)
+const total = ref(0)
 
 async function loadLogs() {
   loading.value = true
   try {
-    const res = await fetchAuditLogs(300)
-    logs.value = res.data
+    const res = await fetchAuditLogs(page.value, pageSize.value)
+    const data = res.data as PagedResponse<AuditLog>
+    logs.value = data.items
+    total.value = data.total
   } catch {
     ElMessage.error('加载操作日志失败')
   } finally {
     loading.value = false
   }
+}
+
+function handleSizeChange() {
+  page.value = 1
+  loadLogs()
 }
 
 onMounted(loadLogs)
@@ -69,6 +91,13 @@ onMounted(loadLogs)
 
 .audit-card {
   border-radius: 12px;
+}
+
+.pagination-wrapper {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18px;
+  overflow-x: auto;
 }
 
 @media (max-width: 768px) {

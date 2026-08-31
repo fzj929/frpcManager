@@ -35,12 +35,18 @@ public class AuditLogService
         await _db.SaveChangesAsync();
     }
 
-    public async Task<List<AuditLogResponse>> GetRecentAsync(int limit = 200)
+    public async Task<PagedResponse<AuditLogResponse>> GetPagedAsync(int page = 1, int pageSize = 20)
     {
-        limit = Math.Clamp(limit, 1, 1000);
-        return await _db.AuditLogs
+        page = Math.Clamp(page, 1, 1_000_000);
+        pageSize = Math.Clamp(pageSize, 1, 100);
+
+        var query = _db.AuditLogs.AsNoTracking();
+        var total = await query.CountAsync();
+        var items = await query
             .OrderByDescending(l => l.CreatedAt)
-            .Take(limit)
+            .ThenByDescending(l => l.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .Select(l => new AuditLogResponse(
                 l.Id,
                 l.Username,
@@ -52,5 +58,7 @@ public class AuditLogService
                 l.CreatedAt
             ))
             .ToListAsync();
+
+        return new PagedResponse<AuditLogResponse>(items, total, page, pageSize);
     }
 }

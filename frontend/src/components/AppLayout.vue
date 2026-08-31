@@ -36,9 +36,13 @@
             <el-icon><Monitor /></el-icon>
             <template #title>MAC地址管理</template>
           </el-menu-item>
-          <el-menu-item index="/wake-records">
+          <el-menu-item index="/wake-schedules">
             <el-icon><Timer /></el-icon>
-            <template #title>唤醒记录</template>
+            <template #title>定时唤醒</template>
+          </el-menu-item>
+          <el-menu-item index="/wake-records">
+            <el-icon><Document /></el-icon>
+            <template #title>唤醒历史</template>
           </el-menu-item>
         </el-sub-menu>
         <el-menu-item index="/https-proxies">
@@ -180,11 +184,19 @@
           </button>
           <button
             type="button"
+            :class="['mobile-sheet-action', route.path === '/wake-schedules' ? 'active' : '']"
+            @click="navigateTo('/wake-schedules')"
+          >
+            <el-icon><Timer /></el-icon>
+            <span>定时唤醒</span>
+          </button>
+          <button
+            type="button"
             :class="['mobile-sheet-action', route.path === '/wake-records' ? 'active' : '']"
             @click="navigateTo('/wake-records')"
           >
-            <el-icon><Timer /></el-icon>
-            <span>唤醒记录</span>
+            <el-icon><Document /></el-icon>
+            <span>唤醒历史</span>
           </button>
         </div>
       </div>
@@ -212,7 +224,8 @@ const pageTitles: Record<string, string> = {
   '/proxies': '通道管理',
   '/wake': '唤醒主机',
   '/wake-mac-addresses': 'MAC地址管理',
-  '/wake-records': '唤醒记录',
+  '/wake-schedules': '定时唤醒',
+  '/wake-records': '唤醒历史',
   '/https-proxies': 'HTTPS代理',
   '/audit-logs': '操作日志',
   '/users': '用户管理',
@@ -452,7 +465,7 @@ async function handleCommand(cmd: string) {
 
 .mobile-sheet-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
 }
 

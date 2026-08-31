@@ -18,8 +18,8 @@ public class AuditLogsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetRecent([FromQuery] int limit = 200)
+    public async Task<IActionResult> GetPaged([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
     {
-        return Ok(await _auditLogService.GetRecentAsync(limit));
+        return Ok(await _auditLogService.GetPagedAsync(page, pageSize));
     }
 }

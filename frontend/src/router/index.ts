@@ -46,6 +46,11 @@ const router = createRouter({
           component: () => import('@/views/WakeMacAddressesView.vue')
         },
         {
+          path: 'wake-schedules',
+          name: 'WakeSchedules',
+          component: () => import('@/views/WakeSchedulesView.vue')
+        },
+        {
           path: 'wake-records',
           name: 'WakeRecords',
           component: () => import('@/views/WakeRecordsView.vue')

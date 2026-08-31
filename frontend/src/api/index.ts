@@ -76,7 +76,7 @@ export const fetchWakeMacAddresses = () => api.get('/wake-on-lan/mac-addresses')
 export const createWakeMacAddress = (data: object) => api.post('/wake-on-lan/mac-addresses', data)
 export const updateWakeMacAddress = (id: number, data: object) => api.put(`/wake-on-lan/mac-addresses/${id}`, data)
 export const deleteWakeMacAddress = (id: number) => api.delete(`/wake-on-lan/mac-addresses/${id}`)
-export const fetchWakeLogs = (limit = 200) => api.get('/wake-on-lan/logs', { params: { limit } })
+export const fetchWakeLogs = (page = 1, pageSize = 20) => api.get('/wake-on-lan/logs', { params: { page, pageSize } })
 export const wakeFromLog = (id: number) => api.post(`/wake-on-lan/logs/${id}/wake`)
 export const fetchWakeSchedules = () => api.get('/wake-on-lan/schedules')
 export const createWakeSchedule = (data: object) => api.post('/wake-on-lan/schedules', data)
@@ -85,7 +85,7 @@ export const deleteWakeSchedule = (id: number) => api.delete(`/wake-on-lan/sched
 export const wakeFromSchedule = (id: number) => api.post(`/wake-on-lan/schedules/${id}/wake`)
 
 // Audit logs
-export const fetchAuditLogs = (limit = 200) => api.get('/audit-logs', { params: { limit } })
+export const fetchAuditLogs = (page = 1, pageSize = 20) => api.get('/audit-logs', { params: { page, pageSize } })
 
 // Backup & health
 export const exportBackup = () => api.get('/backup')
