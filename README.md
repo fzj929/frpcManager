@@ -398,7 +398,16 @@ docker compose --profile mysql up -d --build
 
 ## 生产部署
 
-推荐使用发布启动脚本自动完成拉取代码、前端构建、后端发布和启动。
+### 下载预编译包
+
+从 [GitHub Releases](https://github.com/fzj929/frpcManager/releases) 下载对应平台的压缩包，解压后在解压目录中启动。两个包均包含管理界面和 .NET 运行时，需另行配置 frpc。
+
+| 平台 | 文件 | 启动命令 |
+| --- | --- | --- |
+| Linux AMD64（glibc） | `frpcManager-linux-amd64.tar.gz` | `./FrpcManager.Api` |
+| Windows x64 | `frpcManager-win-x64.zip` | `.\FrpcManager.Api.exe` |
+
+维护者可在 [Actions → Release](https://github.com/fzj929/frpcManager/actions/workflows/release.yml) 手动运行并下载 `frpcManager-packages` 试用包。推送以 `v` 加数字开头的新版本标签（如 `v1.2.3`）会自动创建 GitHub Release 并附上两个包。带连字符的标签（如 `v1.2.3-rc.1`）会标记为预发布。
 
 ### Docker
 

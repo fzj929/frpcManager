@@ -439,6 +439,17 @@ Data is persisted in the `frpc-manager-data` Docker volume.
 
 ---
 
+## Prebuilt packages
+
+Download an archive from [GitHub Releases](https://github.com/fzj929/frpcManager/releases), extract it, and run the command from the extracted directory. Both packages include the web UI and .NET runtime. Configure frpc separately.
+
+| Platform | Archive | Command |
+| --- | --- | --- |
+| Linux AMD64 (glibc) | `frpcManager-linux-amd64.tar.gz` | `./FrpcManager.Api` |
+| Windows x64 | `frpcManager-win-x64.zip` | `.\FrpcManager.Api.exe` |
+
+Maintainers can run [Actions → Release](https://github.com/fzj929/frpcManager/actions/workflows/release.yml) manually to download the `frpcManager-packages` test artifact. Pushing a new tag starting with `v` followed by a digit (e.g. `v1.2.3`) creates a GitHub Release with both archives. Tags containing a hyphen (e.g. `v1.2.3-rc.1`) produce prereleases.
+
 ## Publish Scripts
 
 ### Windows

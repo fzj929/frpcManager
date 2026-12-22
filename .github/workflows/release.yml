@@ -1,0 +1,91 @@
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]*']
+    branches: [main]
+    # Test changes to this workflow on main. Path filters do not apply to tags.
+    paths: ['.github/workflows/release.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Package Linux AMD64 and Windows x64
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build web UI
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+          cp -R dist ../backend/FrpcManager.Api/wwwroot
+
+      - name: Publish self-contained applications
+        shell: bash
+        run: |
+          dotnet new globaljson --sdk-version 8.0.100 --roll-forward latestFeature
+          for rid in linux-x64 win-x64; do
+            dotnet publish backend/FrpcManager.Api/FrpcManager.Api.csproj \
+              -c Release -r "$rid" --self-contained true -o "out/$rid"
+            test -s "out/$rid/wwwroot/index.html"
+            test -s "out/$rid/frpcmanager.pfx"
+            test -s "out/$rid/appsettings.json"
+          done
+          chmod +x out/linux-x64/FrpcManager.Api
+          test -s out/win-x64/FrpcManager.Api.exe
+          test -s out/linux-x64/libe_sqlite3.so
+          test -s out/win-x64/e_sqlite3.dll
+
+      - name: Create archives
+        run: |
+          mkdir packages
+          tar -C out/linux-x64 -czf packages/frpcManager-linux-amd64.tar.gz .
+          (cd out/win-x64 && zip -qr ../../packages/frpcManager-win-x64.zip .)
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: frpcManager-packages
+          path: packages/
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: frpcManager-packages
+          path: packages
+      - name: Publish both archives for the pushed tag
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          flags=()
+          if [[ "$TAG" == *-* ]]; then
+            flags+=(--prerelease)
+          fi
+          gh release create "$TAG" --verify-tag --generate-notes "${flags[@]}" \
+            packages/frpcManager-linux-amd64.tar.gz packages/frpcManager-win-x64.zip
